@@ -442,3 +442,389 @@ The application correctly retrieved existing students, handled nonexistent ident
 Independent database verification confirmed that the original student records remained unchanged.
 
 An additional input validation improvement was identified during documentation review. US7 will be considered complete once this improvement, the additional security test, and the associated regression verification have been successfully confirmed.
+
+---
+
+# Sprint 1 — US9: Test PUT Student by ID
+
+## 1. General Information
+
+- **Project:** College Registration System
+- **Service:** Student Service
+- **Sprint:** Sprint 1 — Student Backend
+- **User Story:** US9 — Test PUT Student by ID
+- **HTTP Method:** PUT
+- **Endpoint:** `/api/students/:id`
+- **Testing Type:** Manual functional, negative, boundary, security, and regression testing
+
+## 2. Testing Objective
+
+The objective of this user story is to verify that the Student PUT endpoint correctly updates existing student records while enforcing student ID validation, required field validation, data type restrictions, character length restrictions, and database integrity.
+
+Security testing was also performed to evaluate the endpoint's behavior when receiving potentially malicious input and special characters.
+
+## 3. Testing Environment
+
+- Visual Studio Code
+- Windows Command Prompt
+- Node.js
+- Express.js
+- MySQL
+- mysql2
+- Postman
+- Database: `collegedb`
+- Table: `Student`
+- Server: `http://localhost:3000`
+
+## 4. Functional Requirements
+
+The PUT endpoint must:
+
+- Update an existing student using a unique student ID.
+- Validate the format and range of the student ID.
+- Verify that the student exists before updating.
+- Require valid first and last names.
+- Allow the email field to be optional.
+- Enforce character length restrictions.
+- Preserve the student's primary key.
+- Prevent unintended modifications to unrelated records.
+- Return appropriate HTTP status codes and error messages.
+- Use a parameterized SQL UPDATE statement.
+
+## 5. Baseline Database Records
+
+The following records existed before formal PUT testing.
+
+| Student ID | Last Name | First Name | Email |
+|---|---|---|---|
+| 1 | Johnson | Emma | emma@example.com |
+| 2 | Garcia | Daniel | daniel@example.com |
+| 3 | Taylor | Sophia | sophia@example.com |
+| 4 | Smith | Olivia | NULL |
+
+Total records: 4.
+
+## 6. Successful Update Testing
+
+Endpoint: `PUT /api/students/1`
+
+Each successful PUT request was followed by a GET request to verify the stored student information.
+
+| Test ID | Test Scenario | Expected Status | Actual Status | Result |
+|---|---|---|---|---|
+| STU-PUT-001 | Update last name | 200 | 200 | PASS |
+| STU-PUT-002 | Update first name | 200 | 200 | PASS |
+| STU-PUT-003 | Update email | 200 | 200 | PASS |
+| STU-PUT-004 | Update all editable fields | 200 | 200 | PASS |
+| STU-PUT-005 | Omit optional email | 200 | 200 | PASS |
+| STU-PUT-006 | Explicitly null email | 200 | 200 | PASS |
+| STU-PUT-007 | Empty email | 200 | 200 | PASS |
+| STU-PUT-008 | Whitespace-only email | 200 | 200 | PASS |
+| STU-PUT-009 | Trim surrounding whitespace | 200 | 200 | PASS |
+| STU-PUT-010 | Repeat an identical PUT request | 200 | 200 | PASS |
+| STU-PUT-011 | Restore original information | 200 | 200 | PASS |
+
+Expected successful response:
+
+```json
+{
+    "message": "Student updated successfully",
+    "student_id": 1
+}
+```
+
+The tests confirmed that editable student information could be updated while preserving the original student ID. Optional email values were normalized to NULL, surrounding whitespace was removed, and repeated identical requests succeeded.
+
+**Results: 11 of 11 tests passed.**
+
+## 7. Nonexistent Student ID Testing
+
+A valid request body was submitted with student IDs that did not exist in the database.
+
+| Test ID | Student ID | Expected Status | Actual Status | Result |
+|---|---|---|---|---|
+| STU-PUT-012 | 5 | 404 | 404 | PASS |
+| STU-PUT-013 | 999 | 404 | 404 | PASS |
+| STU-PUT-014 | 2147483647 | 404 | 404 | PASS |
+
+Expected response:
+
+```json
+{
+    "message": "Student not found"
+}
+```
+
+The endpoint correctly rejected requests targeting nonexistent students.
+
+**Results: 3 of 3 tests passed.**
+
+## 8. Invalid Student ID and Boundary Testing
+
+| Test ID | Student ID Input | Expected Status | Actual Status | Result |
+|---|---|---|---|---|
+| STU-PUT-015 | abc | 400 | 400 | PASS |
+| STU-PUT-016 | 0 | 400 | 400 | PASS |
+| STU-PUT-017 | -1 | 400 | 400 | PASS |
+| STU-PUT-018 | 1.5 | 400 | 400 | PASS |
+| STU-PUT-019 | 1.0 | 400 | 400 | PASS |
+| STU-PUT-020 | 001 | 400 | 400 | PASS |
+| STU-PUT-021 | 1e0 | 400 | 400 | PASS |
+| STU-PUT-022 | %201 | 400 | 400 | PASS |
+| STU-PUT-023 | 2147483648 | 400 | 400 | PASS |
+| STU-PUT-024 | 999999999999999999999 | 400 | 400 | PASS |
+
+Expected response:
+
+```json
+{
+    "message": "Invalid student ID"
+}
+```
+
+The endpoint correctly rejected invalid numeric representations, nonnumeric characters, and values exceeding the signed MySQL INT range.
+
+**Results: 10 of 10 tests passed.**
+
+## 9. Invalid Request Body Testing
+
+All tests used an existing student ID to isolate request body validation.
+
+| Test ID | Test Scenario | Expected Status | Actual Status | Result |
+|---|---|---|---|---|
+| STU-PUT-025 | Missing last name | 400 | 400 | PASS |
+| STU-PUT-026 | Missing first name | 400 | 400 | PASS |
+| STU-PUT-027 | Empty JSON object | 400 | 400 | PASS |
+| STU-PUT-028 | Empty last name | 400 | 400 | PASS |
+| STU-PUT-029 | Empty first name | 400 | 400 | PASS |
+| STU-PUT-030 | Whitespace-only last name | 400 | 400 | PASS |
+| STU-PUT-031 | Whitespace-only first name | 400 | 400 | PASS |
+| STU-PUT-032 | Null last name | 400 | 400 | PASS |
+| STU-PUT-033 | Null first name | 400 | 400 | PASS |
+| STU-PUT-034 | Numeric last name | 400 | 400 | PASS |
+| STU-PUT-035 | Numeric first name | 400 | 400 | PASS |
+| STU-PUT-036 | Boolean last name | 400 | 400 | PASS |
+| STU-PUT-037 | Array as first name | 400 | 400 | PASS |
+| STU-PUT-038 | Object as last name | 400 | 400 | PASS |
+| STU-PUT-039 | 51-character last name | 400 | 400 | PASS |
+| STU-PUT-040 | 51-character first name | 400 | 400 | PASS |
+| STU-PUT-041 | Numeric email | 400 | 400 | PASS |
+| STU-PUT-042 | Boolean email | 400 | 400 | PASS |
+| STU-PUT-043 | Array as email | 400 | 400 | PASS |
+| STU-PUT-044 | Object as email | 400 | 400 | PASS |
+| STU-PUT-045 | 256-character email | 400 | 400 | PASS |
+| STU-PUT-046 | No request body | 400 | 400 | PASS |
+| STU-PUT-047 | Malformed JSON | 400 | 400 | PASS |
+
+Expected route-level validation messages:
+
+- Last name is required
+- First name is required
+- Names cannot exceed 50 characters
+- Invalid email value
+
+Malformed JSON was rejected by the Express JSON parsing middleware before reaching the Student PUT route.
+
+The endpoint successfully rejected missing required information, incompatible data types, and values exceeding permitted character lengths.
+
+**Results: 23 of 23 tests passed.**
+
+## 10. URL Parameter Security Testing
+
+Nondestructive security tests were performed against the local development environment.
+
+| Test ID | Test Scenario | Expected Status | Actual Status | Result |
+|---|---|---|---|---|
+| STU-PUT-048 | Single quotation mark | 400 | 400 | PASS |
+| STU-PUT-049 | Double quotation mark | 400 | 400 | PASS |
+| STU-PUT-050 | Semicolon | 400 | 400 | PASS |
+| STU-PUT-051 | SQL comment characters | 400 | 400 | PASS |
+| STU-PUT-052 | Hashtag | 400 | 400 | PASS |
+| STU-PUT-053 | SQL logical expression | 400 | 400 | PASS |
+| STU-PUT-054 | Quoted SQL expression | 400 | 400 | PASS |
+| STU-PUT-055 | SQL keyword | 400 | 400 | PASS |
+| STU-PUT-056 | SQL block comment | 400 | 400 | PASS |
+| STU-PUT-057 | Percent character | 400 | 400 | PASS |
+| STU-PUT-058 | HTML-like input | 400 | 400 | PASS |
+| STU-PUT-059 | Null byte | 400 | 400 | PASS |
+| STU-PUT-060 | Trailing newline | 400 | 400 | PASS |
+
+Expected response:
+
+```json
+{
+    "message": "Invalid student ID"
+}
+```
+
+All tested invalid URL parameters were rejected. No unintended database modifications were observed.
+
+**Results: 13 of 13 tests passed.**
+
+## 11. Request Body Security and Boundary Testing
+
+These tests evaluated the behavior of prepared statements, legitimate special characters, primary key preservation, and maximum permitted field lengths.
+
+| Test ID | Test Scenario | Expected Status | Actual Status | Result |
+|---|---|---|---|---|
+| STU-PUT-061 | Apostrophe in last name | 200 | 200 | PASS |
+| STU-PUT-062 | Hyphenated last name | 200 | 200 | PASS |
+| STU-PUT-063 | Accented characters | 200 | 200 | PASS |
+| STU-PUT-064 | Spaces within names | 200 | 200 | PASS |
+| STU-PUT-065 | Double quotation marks | 200 | 200 | PASS |
+| STU-PUT-066 | SQL-like text in last name | 200 | 200 | PASS |
+| STU-PUT-067 | SQL comment-like text | 200 | 200 | PASS |
+| STU-PUT-068 | HTML-like text | 200 | 200 | PASS |
+| STU-PUT-069 | Conflicting student_id in request body | 200 | 200 | PASS |
+| STU-PUT-070 | Exactly 50 characters in last name | 200 | 200 | PASS |
+| STU-PUT-071 | Exactly 50 characters in first name | 200 | 200 | PASS |
+| STU-PUT-072 | Exactly 255 characters in email field | 200 | 200 | PASS |
+| STU-PUT-073 | Restore original information | 200 | 200 | PASS |
+
+Each successful request was followed by a GET verification request.
+
+Legitimate special characters were preserved. SQL-like text was stored as literal data without observed unintended changes to unrelated student records.
+
+The conflicting student ID submitted through the request body did not override the URL parameter or modify the student's primary key.
+
+The maximum permitted field lengths were accepted. The email length test verified storage capacity, not email address validity or deliverability.
+
+All temporary testing values were removed by restoring the original student information.
+
+**Results: 13 of 13 tests passed.**
+
+## 12. Implemented Security Mechanisms
+
+### Student ID Validation
+
+The endpoint validates the student ID using a regular expression, integer validation, canonical representation validation, and the signed MySQL INT upper limit.
+
+### Request Body Validation
+
+Required fields, data types, empty strings, whitespace, and character lengths are validated before the UPDATE operation.
+
+### Student Existence Validation
+
+A parameterized SELECT query verifies that the requested student exists before executing the UPDATE statement.
+
+### Prepared Statements
+
+The UPDATE operation uses mysql2's `con.execute()` method with parameter placeholders.
+
+```javascript
+const sql = "UPDATE Student SET last_name = ?, first_name = ?, email = ? WHERE student_id = ?";
+
+const values = [
+    last_name.trim(),
+    first_name.trim(),
+    email ? email.trim() || null : null,
+    id
+];
+
+con.execute(sql, values, function(err, result) {
+    // Handle the database response
+});
+```
+
+This separates SQL instructions from user-provided parameter values.
+
+### Primary Key Preservation
+
+The student ID is obtained from the URL parameter and is not included among the fields being updated.
+
+### Error Handling
+
+Route-level validation returns appropriate HTTP status codes and descriptive JSON error messages. Database errors are handled without returning raw SQL errors to the client.
+
+## 13. Database Integrity Verification
+
+The existing `database/verify_students.js` script was executed to retrieve the Student table directly from MySQL.
+
+SQL verification statement:
+
+```sql
+SELECT * FROM Student ORDER BY student_id;
+```
+
+Final database records:
+
+| Student ID | Last Name | First Name | Email |
+|---|---|---|---|
+| 1 | Johnson | Emma | emma@example.com |
+| 2 | Garcia | Daniel | daniel@example.com |
+| 3 | Taylor | Sophia | sophia@example.com |
+| 4 | Smith | Olivia | NULL |
+
+The final database state matched the original baseline.
+
+- Total student records: 4
+- Original student IDs preserved: 4
+- Unexpected additional records observed: 0
+- Missing original records observed: 0
+- Remaining temporary testing values observed: 0
+
+The final verification confirmed that the original database records were preserved.
+
+## 14. Regression Testing
+
+Additional regression checks were performed to verify that existing functionality continued working after PUT testing.
+
+| Test ID | Test Scenario | Expected Status | Actual Status | Result |
+|---|---|---|---|---|
+| REG-001 | GET all students | 200 | 200 | PASS |
+| REG-002 | GET existing student | 200 | 200 | PASS |
+| REG-003 | GET nonexistent student | 404 | 404 | PASS |
+| REG-004 | GET invalid student ID | 400 | 400 | PASS |
+| REG-005 | POST missing required last name | 400 | 400 | PASS |
+| REG-006 | PUT original student information | 200 | 200 | PASS |
+
+A successful POST request was not repeated during regression testing to avoid creating unnecessary student records. Successful POST functionality was previously verified during US5.
+
+These regression checks are counted separately from the formal PUT test cases.
+
+**Results: 6 of 6 regression checks passed.**
+
+## 15. Testing Summary
+
+| Testing Category | Total Tests | Passed | Failed |
+|---|---|---|---|
+| Successful updates | 11 | 11 | 0 |
+| Nonexistent student IDs | 3 | 3 | 0 |
+| Invalid student IDs | 10 | 10 | 0 |
+| Invalid request bodies | 23 | 23 | 0 |
+| URL parameter security | 13 | 13 | 0 |
+| Request body security and boundaries | 13 | 13 | 0 |
+| **Total formal PUT tests** | **73** | **73** | **0** |
+
+Formal test success rate: 100%.
+
+Additional regression checks: 6 of 6 passed.
+
+Direct database verification: Passed.
+
+## 16. Known Limitations and Future Improvements
+
+- Testing was performed manually in a local development environment.
+- Passing the selected security tests does not guarantee protection against every possible attack.
+- Email validation currently checks data type and length but does not verify email format or deliverability.
+- The optional email tests did not independently verify every blank representation against a previously populated email.
+- SQL-like and HTML-like strings may be accepted as literal data under the current business validation rules.
+- Centralized Express error-handling middleware should be implemented to provide consistent JSON responses for malformed requests and avoid exposing internal stack traces.
+- Frontend XSS protection will be addressed during frontend development using safe DOM manipulation.
+- Existing POST queries use parameter placeholders through `con.query()` rather than server-side prepared statements through `con.execute()`.
+- Authentication and authorization have not been implemented.
+- A dedicated least-privilege MySQL account has not been configured.
+- Concurrent database operations and database failure scenarios were not comprehensively tested.
+- Final database verification establishes the resulting database state rather than a complete audit history.
+
+## 17. Conclusion
+
+The Student PUT endpoint successfully passed all 73 formal functional, negative, boundary, and security test cases.
+
+Additional regression testing confirmed that previously implemented GET functionality and POST validation continued working. Direct MySQL verification confirmed that all four original student records remained intact after testing.
+
+The endpoint demonstrated correct student ID validation, required field validation, optional email handling, prepared statement usage, and primary key preservation for the tested scenarios.
+
+Sprint 1 — US9 is successfully completed following final documentation verification.
+
+The next user story is US10 — Implement DELETE Student by ID.
