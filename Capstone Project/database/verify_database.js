@@ -1,36 +1,48 @@
-// Import the mysql2 package
-const mysql = require('mysql2');
 
-// Create a connection to the project database
-const con = mysql.createConnection({
-    host: "localhost",
-    user: "root",
-    password: process.env.DB_PASSWORD,
-    database: "collegedb"
-});
+// Import the database connection
+const con = require('../backend/db');
 
-// Connect to the project database
-con.connect(function(err) {
-    if (err) throw err;
+// Display all tables in the database
+con.query("SHOW TABLES", function(err, result) {
 
-    console.log("Successfully connected to collegedb!");
+    if (err) {
+        console.error(err);
+        con.end();
+        return;
+    }
 
-    // Display all tables in the database
-    con.query("SHOW TABLES", function(err, result) {
-        if (err) throw err;
+    console.log("\nTables in collegedb:");
+    console.table(result);
 
-        console.log("Tables in collegedb:");
-        console.table(result);
+    // Tables to verify
+    const tables = ["Student", "Faculty", "Course", "StudentCourse"];
 
-        // Display the structure of the Student table
-        con.query("DESCRIBE Student", function(err, result) {
-            if (err) throw err;
+    // Display the structure of each table
+    tables.forEach(function(table) {
 
-            console.log("Student table structure:");
+        con.query("DESCRIBE " + table, function(err, result) {
+
+            if (err) {
+                console.error(err);
+                return;
+            }
+
+            console.log("\n" + table + " Table Structure:");
             console.table(result);
-
-            // Close the database connection
-            con.end();
         });
+    });
+
+   // Display the complete StudentCourse table definition
+    con.query("SHOW CREATE TABLE StudentCourse", function(err, result) {
+
+        if (err) {
+            console.error(err);
+        } else {
+            console.log("\nStudentCourse Table Definition:");
+            console.log(result[0]["Create Table"]);
+        }
+
+        // Close the database connection
+        con.end();
     });
 });

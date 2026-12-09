@@ -247,5 +247,80 @@ router.put('/:id', function(req, res) {
     });
 });
 
+// DELETE - Delete an existing student by ID
+router.delete('/:id', function(req, res) {
+
+    // Extract the student ID from the URL
+    const id = Number(req.params.id);
+
+    // Validate the student ID
+    if (!/^[1-9]\d*$/.test(req.params.id) ||
+        !Number.isInteger(id) ||
+        String(id) !== req.params.id ||
+        id > 2147483647) {
+        return res.status(400).json({
+            message: "Invalid student ID"
+        });
+    }
+
+    // SQL statement to verify that the student exists
+    const checkSql = "SELECT student_id FROM Student WHERE student_id = ?";
+
+    // Execute the existence check
+    con.query(checkSql, [id], function(err, result) {
+
+        // Handle database errors
+        if (err) {
+            console.error(err);
+            return res.status(500).json({
+                message: "Error verifying student"
+            });
+        }
+
+        // Validate that the student exists
+        if (result.length === 0) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        // SQL statement to delete the student
+        const sql = "DELETE FROM Student WHERE student_id = ?";
+
+        // Execute the SQL DELETE using a prepared statement
+        con.execute(sql, [id], function(err, result) {
+
+            // Handle database errors
+            if (err) {
+
+                // Prevent deletion of registered students
+                if (err.code === "ER_ROW_IS_REFERENCED_2") {
+                    return res.status(409).json({
+                        message: "Cannot delete a student with existing registrations"
+                    });
+                }
+
+                console.error(err);
+                return res.status(500).json({
+                    message: "Error deleting student"
+                });
+            }
+
+            // Check that the student was deleted
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    message: "Student not found"
+                });
+            }
+
+            // Return a successful deletion response
+            res.status(200).json({
+                message: "Student deleted successfully",
+                student_id: id
+            });
+        });
+    });
+});
+
 // Export the Student router
 module.exports = router;

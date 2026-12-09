@@ -1,20 +1,33 @@
+
 // Import the mysql2 package
 const mysql = require('mysql2');
 
-// Create a connection to the project database
-const con = mysql.createConnection({
+// Create a connection pool
+const con = mysql.createPool({
     host: "localhost",
     user: "root",
     password: process.env.DB_PASSWORD,
-    database: "collegedb"
+    database: "collegedb",
+
+    // Connection pool configuration
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
-// Connect to the project database
-con.connect(function(err) {
-    if (err) throw err;
+// Verify the database connection
+con.getConnection(function(err, connection) {
+
+    if (err) {
+        console.error("Database connection failed:", err.message);
+        process.exit(1);
+    }
 
     console.log("Connected to collegedb!");
+
+    // Return the connection to the pool
+    connection.release();
 });
 
-// Export the database connection
+// Export the database connection pool
 module.exports = con;
