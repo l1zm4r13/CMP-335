@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Registration Management | College Registration System</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet"
+          href="bootstrap/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="css/style.css">
+
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- Reusable navigation sidebar -->
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <h1>Registration Management</h1>
+
+            <p class="page-description">
+                Manage student registrations, schedules and course rosters.
+            </p>
+
+            <!-- Success and error messages -->
+            <div id="registration-message"
+                 role="status"
+                 aria-live="polite"></div>
+
+            <!-- Register Student Form -->
+            <div class="card mb-4">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Register Student
+                    </h5>
+
+                    <form id="add-registration-form">
+
+                        <div class="row g-3">
+
+                            <!-- Student selection -->
+                            <div class="col-md-6">
+
+                                <label for="student-id"
+                                       class="form-label">
+                                    Student *
+                                </label>
+
+                                <select id="student-id"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">
+                                        Select student
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- Course selection -->
+                            <div class="col-md-6">
+
+                                <label for="course-id"
+                                       class="form-label">
+                                    Course *
+                                </label>
+
+                                <select id="course-id"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">
+                                        Select course
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- Form buttons -->
+                            <div class="col-12">
+
+                                <button type="submit"
+                                        class="btn btn-success">
+                                    Register Student
+                                </button>
+
+                                <button type="reset"
+                                        class="btn btn-outline-secondary">
+                                    Clear
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Find Registration Form -->
+            <div class="card mb-4">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Find Registration by ID
+                    </h5>
+
+                    <form id="search-registration-form">
+
+                        <label for="search-id"
+                               class="form-label">
+                            Registration ID
+                        </label>
+
+                        <div class="input-group">
+
+                            <input type="number"
+                                   id="search-id"
+                                   class="form-control"
+                                   min="1"
+                                   max="2147483647"
+                                   step="1"
+                                   placeholder="Enter registration ID"
+                                   required>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Search
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <div id="search-result"
+                         class="mt-3"></div>
+
+                </div>
+
+            </div>
+
+            <!-- All Registrations Table -->
+            <div class="card mb-4">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center
+                                flex-wrap gap-2 mb-3">
+
+                        <h5 class="card-title mb-0">
+                            All Registrations
+                        </h5>
+
+                        <div>
+
+                            <span id="registration-total"
+                                  class="text-secondary me-2">
+                                -- records
+                            </span>
+
+                            <button type="button"
+                                    id="refresh-registrations"
+                                    class="btn btn-outline-primary btn-sm">
+                                Refresh
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead>
+
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Student</th>
+                                    <th scope="col">Course Number</th>
+                                    <th scope="col">Course Name</th>
+                                    <th scope="col">Faculty Member</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="registration-table-body">
+
+                                <tr>
+
+                                    <td colspan="6"
+                                        class="text-center text-secondary">
+                                        Registration records will appear here.
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Student Schedule -->
+            <div class="card mb-4">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Student Schedule
+                    </h5>
+
+                    <form id="student-schedule-form">
+
+                        <label for="schedule-student-id"
+                               class="form-label">
+                            Student
+                        </label>
+
+                        <div class="input-group">
+
+                            <select id="schedule-student-id"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select student
+                                </option>
+
+                            </select>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                View Schedule
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <div id="schedule-message"
+                         class="mt-3"></div>
+
+                    <div class="table-responsive mt-3">
+
+                        <table class="table table-hover">
+
+                            <thead>
+
+                                <tr>
+                                    <th scope="col">Course Number</th>
+                                    <th scope="col">Course Name</th>
+                                    <th scope="col">Faculty Member</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="schedule-table-body"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Course Roster -->
+            <div class="card mb-4">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Course Roster
+                    </h5>
+
+                    <form id="course-roster-form">
+
+                        <label for="roster-course-id"
+                               class="form-label">
+                            Course
+                        </label>
+
+                        <div class="input-group">
+
+                            <select id="roster-course-id"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select course
+                                </option>
+
+                            </select>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                View Roster
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <div id="roster-message"
+                         class="mt-3"></div>
+
+                    <!-- Enrollment information -->
+                    <div id="roster-summary"
+                         class="mt-3"></div>
+
+                    <div class="table-responsive mt-3">
+
+                        <table class="table table-hover">
+
+                            <thead>
+
+                                <tr>
+                                    <th scope="col">First Name</th>
+                                    <th scope="col">Last Name</th>
+                                    <th scope="col">Faculty Member</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="roster-table-body"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Edit Registration Modal -->
+    <div class="modal fade"
+         id="editRegistrationModal"
+         tabindex="-1"
+         aria-labelledby="editRegistrationModalTitle"
+         aria-hidden="true">
+
+        <div class="modal-dialog">
+
+            <div class="modal-content">
+
+                <form id="edit-registration-form">
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title"
+                            id="editRegistrationModalTitle">
+                            Edit Registration
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div id="edit-message"></div>
+
+                        <!-- Hidden Registration ID -->
+                        <input type="hidden"
+                               id="edit-registration-id">
+
+                        <!-- Student selection -->
+                        <div class="mb-3">
+
+                            <label for="edit-student-id"
+                                   class="form-label">
+                                Student *
+                            </label>
+
+                            <select id="edit-student-id"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select student
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Course selection -->
+                        <div class="mb-3">
+
+                            <label for="edit-course-id"
+                                   class="form-label">
+                                Course *
+                            </label>
+
+                            <select id="edit-course-id"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select course
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Save Changes
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- Reusable navigation -->
+    <script src="js/navigation.js"></script>
+
+    <!-- Registration JavaScript -->
+    <script src="js/registrations.js"></script>
+
+</body>
+
+</html>

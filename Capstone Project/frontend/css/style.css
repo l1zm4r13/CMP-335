@@ -1,0 +1,163 @@
+
+/* General website styling */
+
+body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+    color: #172b49;
+    margin: 0;
+}
+
+
+/* Main application layout */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+
+/* Navigation sidebar */
+
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background-color: #172b49;
+    color: white;
+    padding: 25px 20px;
+}
+
+
+/* Sidebar heading */
+
+.sidebar h4 {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.sidebar-subtitle {
+    color: #b4c3d9;
+    font-size: 14px;
+}
+
+
+/* Sidebar navigation links */
+
+.sidebar .nav-link {
+    color: #e2e8f0;
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+}
+
+.sidebar .nav-link:hover {
+    background-color: #244b80;
+    color: white;
+}
+
+.sidebar .nav-link.active {
+    background-color: #244b80;
+    color: white;
+    font-weight: bold;
+}
+
+
+/* Main page content */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+}
+
+
+/* Page headings */
+
+h1 {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.page-description {
+    color: #6c757d;
+    margin-bottom: 25px;
+}
+
+
+/* Cards */
+
+.card {
+    border: 1px solid #e1e5eb;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+
+.card-title {
+    font-weight: bold;
+}
+
+
+/* Dashboard statistics */
+
+.stat-card {
+    height: 100%;
+    border-left: 4px solid #244b80;
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: bold;
+    color: #172b49;
+}
+
+.stat-label {
+    color: #6c757d;
+}
+
+
+/* Course enrollment progress bars */
+
+.progress {
+    height: 10px;
+    background-color: #e9edf2;
+}
+
+.progress-bar {
+    background-color: #244b80;
+}
+
+
+/* Tables */
+
+.table th {
+    background-color: #f4f6f9;
+    color: #172b49;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+
+/* Responsive design for smaller screens */
+
+@media (max-width: 768px) {
+
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+}
+
+/* Prevent long student information from stretching tables */
+.table td {
+    max-width: 250px;
+    overflow-wrap: anywhere;
+}

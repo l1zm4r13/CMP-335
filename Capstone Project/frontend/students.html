@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Students | College Registration System</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet"
+          href="bootstrap/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="css/style.css">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- Reusable navigation sidebar -->
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <h1>Student Management</h1>
+
+            <p class="page-description">
+                Create, view, update and manage student records.
+            </p>
+
+            <!-- Success and error messages -->
+            <div id="student-message"
+                 role="status"
+                 aria-live="polite"></div>
+
+            <!-- Add student form -->
+            <div class="card mb-4">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Add New Student
+                    </h5>
+
+                    <form id="add-student-form">
+
+                        <div class="row g-3">
+
+                            <!-- First name -->
+                            <div class="col-md-6">
+
+                                <label for="first-name"
+                                       class="form-label">
+                                    First Name *
+                                </label>
+
+                                <input type="text"
+                                       id="first-name"
+                                       class="form-control"
+                                       maxlength="50"
+                                       placeholder="Enter first name"
+                                       required>
+
+                            </div>
+
+                            <!-- Last name -->
+                            <div class="col-md-6">
+
+                                <label for="last-name"
+                                       class="form-label">
+                                    Last Name *
+                                </label>
+
+                                <input type="text"
+                                       id="last-name"
+                                       class="form-control"
+                                       maxlength="50"
+                                       placeholder="Enter last name"
+                                       required>
+
+                            </div>
+
+                            <!-- Optional email -->
+                            <div class="col-12">
+
+                                <label for="email"
+                                       class="form-label">
+                                    Email (optional)
+                                </label>
+
+                                <input type="email"
+                                       id="email"
+                                       class="form-control"
+                                       maxlength="255"
+                                       placeholder="student@example.com">
+
+                            </div>
+
+                            <!-- Submit button -->
+                            <div class="col-12">
+
+                                <button type="submit"
+                                        class="btn btn-success">
+                                    Add Student
+                                </button>
+
+                                <button type="reset"
+                                        class="btn btn-outline-secondary">
+                                    Clear
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Search student form -->
+            <div class="card mb-4">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Find Student by ID
+                    </h5>
+
+                    <form id="search-student-form">
+
+                        <label for="search-id"
+                               class="form-label">
+                            Student ID
+                        </label>
+
+                        <div class="input-group">
+
+                            <input type="number"
+                                   id="search-id"
+                                   class="form-control"
+                                   min="1"
+                                   max="2147483647"
+                                   step="1"
+                                   placeholder="Enter student ID"
+                                   required>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Search
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <!-- Search results -->
+                    <div id="search-result"
+                         class="mt-3"></div>
+
+                </div>
+
+            </div>
+
+            <!-- Student table -->
+            <div class="card">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center
+                                flex-wrap gap-2 mb-3">
+
+                        <h5 class="card-title mb-0">
+                            All Students
+                        </h5>
+
+                        <div>
+
+                            <span id="student-total"
+                                  class="text-secondary me-2">
+                                -- records
+                            </span>
+
+                            <button type="button"
+                                    id="refresh-students"
+                                    class="btn btn-outline-primary btn-sm">
+                                Refresh
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Responsive table -->
+                    <div class="table-responsive">
+
+                        <table class="table table-hover">
+
+                            <thead>
+
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">First Name</th>
+                                    <th scope="col">Last Name</th>
+                                    <th scope="col">Email</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="student-table-body">
+
+                                <tr>
+                                    <td colspan="5"
+                                        class="text-center text-secondary">
+                                        Student records will appear here.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+<!-- Edit Student Modal -->
+<div class="modal fade" id="editStudentModal"
+     tabindex="-1" aria-labelledby="editModalTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form id="edit-student-form">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalTitle">
+                        Edit Student
+                    </h5>
+
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <!-- Validation messages -->
+                    <div id="edit-message"></div>
+
+                    <!-- Hidden student ID -->
+                    <input type="hidden" id="edit-student-id">
+
+                    <!-- First name -->
+                    <div class="mb-3">
+                        <label for="edit-first-name"
+                               class="form-label">
+                            First Name *
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="edit-first-name"
+                               maxlength="50"
+                               required>
+                    </div>
+
+                    <!-- Last name -->
+                    <div class="mb-3">
+                        <label for="edit-last-name"
+                               class="form-label">
+                            Last Name *
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="edit-last-name"
+                               maxlength="50"
+                               required>
+                    </div>
+
+                    <!-- Optional email -->
+                    <div class="mb-3">
+                        <label for="edit-email"
+                               class="form-label">
+                            Email (optional)
+                        </label>
+
+                        <input type="email"
+                               class="form-control"
+                               id="edit-email"
+                               maxlength="255">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+    <!-- Bootstrap JavaScript -->
+    <script src="bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- Reusable navigation -->
+    <script src="js/navigation.js"></script>
+
+    <!-- Student JavaScript -->
+    <script src="js/students.js"></script>
+
+</body>
+
+</html>

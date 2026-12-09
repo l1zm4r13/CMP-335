@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | College Registration System</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet"
+          href="bootstrap/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="css/style.css">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- Reusable navigation sidebar -->
+        <aside id="sidebar" class="sidebar"></aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <h1>Dashboard</h1>
+
+            <p class="page-description">
+                Welcome to the College Registration System.
+            </p>
+
+            <!-- Dashboard error message -->
+            <div id="dashboard-message"
+                 role="alert"></div>
+
+            <!-- Summary cards -->
+            <div class="row g-3 mb-4">
+
+                <!-- Student statistics -->
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="card stat-card">
+                        <div class="card-body">
+
+                            <div class="stat-label">
+                                Total Students
+                            </div>
+
+                            <div id="student-count"
+                                 class="stat-number">--</div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Faculty statistics -->
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="card stat-card">
+                        <div class="card-body">
+
+                            <div class="stat-label">
+                                Total Faculty
+                            </div>
+
+                            <div id="faculty-count"
+                                 class="stat-number">--</div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Course statistics -->
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="card stat-card">
+                        <div class="card-body">
+
+                            <div class="stat-label">
+                                Total Courses
+                            </div>
+
+                            <div id="course-count"
+                                 class="stat-number">--</div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Registration statistics -->
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="card stat-card">
+                        <div class="card-body">
+
+                            <div class="stat-label">
+                                Total Registrations
+                            </div>
+
+                            <div id="registration-count"
+                                 class="stat-number">--</div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Course enrollment -->
+            <div class="card mb-4">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Course Enrollment
+                    </h5>
+
+                    <div id="course-enrollment">
+                        Loading course information...
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Quick access -->
+            <div class="card">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Quick Access
+                    </h5>
+
+                    <p class="text-secondary">
+                        Select a service to manage its records.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a href="students.html"
+                           class="btn btn-success">
+                            Manage Students
+                        </a>
+
+                        <a href="faculty.html"
+                           class="btn btn-primary">
+                            Manage Faculty
+                        </a>
+
+                        <a href="courses.html"
+                           class="btn btn-primary">
+                            Manage Courses
+                        </a>
+
+                        <a href="registrations.html"
+                           class="btn btn-primary">
+                            Manage Registrations
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- Reusable navigation -->
+    <script src="js/navigation.js"></script>
+
+    <!-- Dashboard JavaScript -->
+    <script src="js/dashboard.js"></script>
+
+</body>
+
+</html>
